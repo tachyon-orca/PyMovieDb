@@ -14,6 +14,13 @@ class IMDB:
 
         --------------
 
+        Initialization
+        --------------
+            IMDB(proxy=None)
+                -- proxy: Optional HTTP/HTTPS proxy URL
+
+        --------------
+
         Main Methods of the IMDB API
         --------------
             #1. search(name, year=None, tv=False, person=False)
@@ -40,13 +47,32 @@ class IMDB:
             #8. popular_tv(genre=None, start_id=1, sort_by=None)
                 -- to get IMDB popular Tv-Series
     """
-    def __init__(self):
+    def __init__(self, proxy=None):
+        """
+        Initialize IMDB class.
+
+        @parameter:- <str:proxy> OPTIONAL, proxy URL to use for requests.
+                     Supports HTTP and HTTPS proxies.
+                     Examples:
+                     - HTTP: 'http://proxy.example.com:8080'
+                     - HTTPS: 'https://proxy.example.com:8080'
+                     - With auth: 'http://user:pass@proxy.example.com:8080'
+        """
         self.session = HTMLSession()
         self.headers = {
            "Accept": "application/json, text/plain, */*",
            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.105 Safari/537.36",
            "Referer": "https://www.imdb.com/"
            }
+
+        # Configure proxy if provided
+        if proxy:
+            assert isinstance(proxy, str), "Proxy must be a string"
+            self.session.proxies = {
+                'http': proxy,
+                'https': proxy,
+            }
+
         self.baseURL = "https://www.imdb.com"
         self.search_results = {'result_count': 0, 'results': []}
         self.NA = json.dumps({"status": 404, "message": "No Result Found!", 'result_count': 0, 'results': []})
